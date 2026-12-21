@@ -1,0 +1,4 @@
+{"type":"DOCHEAD","ticket":48184}||{"docType":"SCH_PAGE","client":"1823ae3a261c5e73","uuid":"721099e8bd7d4c939bc3db045988d783","updateTime":1783183263027,"version":"1783183263027","editVersion":"4.1.128","user":{"uuid":"721099e8bd7d4c939bc3db045988d783"}}|
+{"type":"DELETE_DOC","ticket":48184,"id":"DELETE_DOC"}||{"isDelete":true}|
+{"type":"META_PLACEHOLDER","ticket":318,"id":"641c0fbe251b4b3f8db2edf673dfd0c6"}||{"dataType":"META_PLACEHOLDER","max":1}|
+{"type":"META","ticket":321,"id":"META"}||{"title":"03 - ENCODERS_1","schematic":"641c0fbe251b4b3f8db2edf673dfd0c6","zIndex":4}

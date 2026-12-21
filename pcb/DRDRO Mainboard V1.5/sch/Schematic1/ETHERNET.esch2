@@ -1,0 +1,3 @@
+{"type":"DOCHEAD","ticket":183791}||{"docType":"SCH_PAGE","client":"1823ae3a261c5e73","uuid":"1252acdf236c114d","updateTime":1793677322215,"version":"1793677322215","editVersion":"4.1.128","user":{"uuid":"1252acdf236c114d"}}|
+{"type":"DELETE_DOC","ticket":183791,"id":"DELETE_DOC"}||{"isDelete":true}|
+{"type":"META","ticket":58394,"id":"META"}||{"title":"ETHERNET","schematic":"641c0fbe251b4b3f8db2edf673dfd0c6","source":"","zIndex":8}

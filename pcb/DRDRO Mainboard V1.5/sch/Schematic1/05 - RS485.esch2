@@ -1,0 +1,3 @@
+{"type":"DOCHEAD","ticket":40603}||{"docType":"SCH_PAGE","client":"1823ae3a261c5e73","uuid":"37867a9536334dde9018928ebc88acbe","updateTime":1783144255458,"version":"1783144255458","editVersion":"4.1.128","user":{"uuid":"37867a9536334dde9018928ebc88acbe"}}|
+{"type":"DELETE_DOC","ticket":40603,"id":"DELETE_DOC"}||{"isDelete":true}|
+{"type":"META","ticket":314,"id":"META"}||{"title":"05 - RS485","schematic":"641c0fbe251b4b3f8db2edf673dfd0c6","zIndex":6}
