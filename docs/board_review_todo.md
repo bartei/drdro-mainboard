@@ -1,5 +1,8 @@
 # Full-board review findings — 2026-07-04
 
+> ⚠️ HISTORICAL. Covers July 2026 revisions; part numbers have changed since. See
+> `STATUS.md` for hw-v1.5.3.
+
 Netlist: Netlist_Schematic1_2026-07-04.net (145 comp / 120 nets at review time).
 Full audit incl. MCU pin-function check vs F411 AF table, reset, boot0, all I/O.
 
@@ -19,7 +22,7 @@ New / changed items (full list + detail in `STATUS.md` OPEN):
   W5500 AVDD-ferrite / 1V2O 10nF / TOCAP 4.7µF / EXRES 12.4k all match WIZnet ref.
 - ✅ **CN1** — NON-ISSUE: it's the pluggable mating plug in the BOM, intentionally unwired.
 - ✅ **Optos OK as designed** — keep board-5V sinking inputs; domain change = pin swap if ever wanted.
-- ⬜ **Add ESD/surge on IN1–6**: SMAJ6.0CA (C466511) TVS→GND per line (+opt ~100Ω series R).
+- ❌ **ESD/surge on IN1–6**: rejected 2026-12-21 (cost).
 - ✅ **Index-Z DESCOPED** (user 2026-07-09) — front-end final, A/B only.
 - ✅ **I²C pull-ups added** (R14/R74 4.7k→3V3). ESD footprints still optional.
 - ✅ **U5 RS485 part change** — SIT3088ETK OOS → SP3485EN-L/TR (C8963, SOIC-8, drop-in).

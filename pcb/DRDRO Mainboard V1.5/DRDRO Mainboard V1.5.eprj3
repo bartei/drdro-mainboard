@@ -13,11 +13,14 @@
   "g_ticket": 1,
   "boards": [],
   "block_symbol_attrs_groups": {},
-  "default_sheet": "",
+  "default_sheet": "fb9669635c02fb38",
   "branch_uuid": "",
   "pcb_count": 0,
   "format": "folder",
-  "config": "{\"type\":\"DOCHEAD\",\"ticket\":192928}||{\"docType\":\"BOARD\",\"client\":\"50924bcbdba4c59f\",\"uuid\":\"f95efeb621657497\",\"updateTime\":1793678948960,\"version\":\"1793678948960\",\"editVersion\":\"3.2.209\",\"user\":{\"uuid\":\"f95efeb621657497\"}}|\n{\"type\":\"META\",\"ticket\":192928,\"id\":\"META\"}||{\"title\":\"W5500\",\"zIndex\":1}|\n{\"type\":\"DOCHEAD\",\"ticket\":2}||{\"docType\":\"BOARD\",\"client\":\"50924bcbdba4c59f\",\"uuid\":\"a47644d12cdc0392\",\"updateTime\":1781067382965,\"version\":\"1781067382965\",\"editVersion\":\"3.2.148\",\"user\":{\"uuid\":\"33c1b914c768441cb192ed4bb9c41068\",\"nickname\":\"Stefano Bertelli\",\"username\":\"bartei81\",\"avatar\":\"https://lh5.googleusercontent.com/-SkSojWZGkQ8/AAAAAAAAAAI/AAAAAAAABJE/WKUkJO0aKjk/photo.jpg\"}}|\n{\"type\":\"META\",\"ticket\":1,\"id\":\"META\"}||{\"title\":\"Board1\",\"zIndex\":1}|\n{\"type\":\"DOCHEAD\",\"ticket\":58398}||{\"docType\":\"CONFIG\",\"client\":\"50924bcbdba4c59f\",\"uuid\":\"CONFIG\",\"updateTime\":1783189557326,\"version\":\"1783189557326\",\"editVersion\":\"3.2.148\",\"user\":{\"uuid\":\"CONFIG\"}}|\n{\"type\":\"META\",\"ticket\":58398,\"id\":\"META\",\"firstTicket\":770}||{\"defaultSheet\":\"fb9669635c02fb38\"}",
+  "config": {
+    "defaultSheet": "fb9669635c02fb38",
+    "settings": {}
+  },
   "profile": {
     "boards": {
       "f95efeb621657497": {
@@ -32,40 +35,31 @@
       }
     },
     "schematics": {
+      "641c0fbe251b4b3f8db2edf673dfd0c6": {
+        "uuid": "641c0fbe251b4b3f8db2edf673dfd0c6",
+        "name": "Schematic1",
+        "board": "a47644d12cdc0392",
+        "version": "1797912784394",
+        "updateTime": 1797912784394
+      },
       "fd13101b69ad2a55": {
         "uuid": "fd13101b69ad2a55",
         "name": "W5500",
         "board": "f95efeb621657497",
         "source": "5a1103ee3972f1e1|10104075e45f5de495bca1ea0086e2381f5a068278125d8d6b007a25e64e5a27",
-        "version": "1793675608512",
-        "updateTime": 1793678948961
-      },
-      "641c0fbe251b4b3f8db2edf673dfd0c6": {
-        "uuid": "641c0fbe251b4b3f8db2edf673dfd0c6",
-        "name": "Schematic1",
-        "board": "a47644d12cdc0392",
-        "version": "1792981893789",
-        "updateTime": 1792981893789
+        "version": "1797912842611",
+        "updateTime": 1797912842611
       }
     },
     "sheets": {
-      "96e99bebb7a24d44a4787cd0dfbffce7": {
-        "uuid": "96e99bebb7a24d44a4787cd0dfbffce7",
-        "title": "MCU",
+      "62a5fe2218294128aebfb092723e7f05": {
+        "uuid": "62a5fe2218294128aebfb092723e7f05",
+        "title": "ENCODERS",
         "schematic_uuid": "641c0fbe251b4b3f8db2edf673dfd0c6",
-        "zIndex": 2,
+        "zIndex": 3,
         "source": "",
-        "version": "1797829630292",
-        "updateTime": 1797829630292
-      },
-      "6fc8bf01e42545f6a7c2c5157d1e5a6d": {
-        "uuid": "6fc8bf01e42545f6a7c2c5157d1e5a6d",
-        "title": "POWER",
-        "schematic_uuid": "641c0fbe251b4b3f8db2edf673dfd0c6",
-        "zIndex": 1,
-        "source": "",
-        "version": "1797826181526",
-        "updateTime": 1797826181526
+        "version": "1797826137587",
+        "updateTime": 1797826137587
       },
       "0290f54266f7488cb848433332048dee": {
         "uuid": "0290f54266f7488cb848433332048dee",
@@ -73,8 +67,17 @@
         "schematic_uuid": "641c0fbe251b4b3f8db2edf673dfd0c6",
         "zIndex": 5,
         "source": "",
-        "version": "1793680655005",
-        "updateTime": 1793680655005
+        "version": "1797912199031",
+        "updateTime": 1797912199031
+      },
+      "96e99bebb7a24d44a4787cd0dfbffce7": {
+        "uuid": "96e99bebb7a24d44a4787cd0dfbffce7",
+        "title": "MCU",
+        "schematic_uuid": "641c0fbe251b4b3f8db2edf673dfd0c6",
+        "zIndex": 2,
+        "source": "",
+        "version": "1797912784394",
+        "updateTime": 1797912784394
       },
       "19fff3967a4843369a4a166290b505c0": {
         "uuid": "19fff3967a4843369a4a166290b505c0",
@@ -85,48 +88,23 @@
         "version": "1793680390592",
         "updateTime": 1793680390592
       },
+      "6fc8bf01e42545f6a7c2c5157d1e5a6d": {
+        "uuid": "6fc8bf01e42545f6a7c2c5157d1e5a6d",
+        "title": "POWER",
+        "schematic_uuid": "641c0fbe251b4b3f8db2edf673dfd0c6",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797826181526",
+        "updateTime": 1797826181526
+      },
       "7776442f924f559e": {
         "uuid": "7776442f924f559e",
         "title": "P1",
         "schematic_uuid": "fd13101b69ad2a55",
         "zIndex": 1,
         "source": "796d34bdd0aab407|10104075e45f5de495bca1ea0086e2381f5a068278125d8d6b007a25e64e5a27",
-        "version": "1797828810409",
-        "updateTime": 1797828810409
-      },
-      "1252acdf236c114d": {
-        "uuid": "1252acdf236c114d",
-        "title": "ETHERNET",
-        "schematic_uuid": "641c0fbe251b4b3f8db2edf673dfd0c6",
-        "zIndex": 8,
-        "source": "",
-        "version": "1793677322215",
-        "updateTime": 1793677322215
-      },
-      "37867a9536334dde9018928ebc88acbe": {
-        "uuid": "37867a9536334dde9018928ebc88acbe",
-        "title": "05 - RS485",
-        "schematic_uuid": "641c0fbe251b4b3f8db2edf673dfd0c6",
-        "zIndex": 6,
-        "version": "1783144255458",
-        "updateTime": 1783144255458
-      },
-      "721099e8bd7d4c939bc3db045988d783": {
-        "uuid": "721099e8bd7d4c939bc3db045988d783",
-        "title": "03 - ENCODERS_1",
-        "schematic_uuid": "641c0fbe251b4b3f8db2edf673dfd0c6",
-        "zIndex": 4,
-        "version": "1783183263027",
-        "updateTime": 1783183263027
-      },
-      "62a5fe2218294128aebfb092723e7f05": {
-        "uuid": "62a5fe2218294128aebfb092723e7f05",
-        "title": "ENCODERS",
-        "schematic_uuid": "641c0fbe251b4b3f8db2edf673dfd0c6",
-        "zIndex": 3,
-        "source": "",
-        "version": "1797826137587",
-        "updateTime": 1797826137587
+        "version": "1797912842611",
+        "updateTime": 1797912842611
       }
     },
     "pcbs": {
@@ -134,20 +112,18 @@
         "uuid": "183e9dd4199c4697b3681ce3d0bd9953",
         "title": "PCB1",
         "board": "a47644d12cdc0392",
-        "zIndex": null,
         "parent_uuid": "",
-        "version": "1797831672480",
-        "updateTime": 1797831672480
+        "version": "1797913474404",
+        "updateTime": 1797913474404
       },
       "c6898dbc8f955117": {
         "uuid": "c6898dbc8f955117",
         "title": "W5500",
         "board": "f95efeb621657497",
-        "zIndex": null,
         "parent_uuid": "",
         "source": "bdf199cdd6520b17|10104075e45f5de495bca1ea0086e2381f5a068278125d8d6b007a25e64e5a27",
-        "version": "1797829890578",
-        "updateTime": 1797829890578
+        "version": "1797912775492",
+        "updateTime": 1797912775492
       }
     },
     "panels": {},
@@ -162,7 +138,9 @@
       }
     },
     "owner": {
-      "uuid": ""
-    }
+      "uuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "simSchematics": {},
+    "simulations": {}
   }
 }

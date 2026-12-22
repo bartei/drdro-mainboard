@@ -17,7 +17,8 @@ if not version:
     try:
         version = (
             subprocess.check_output(
-                ["git", "describe", "--tags", "--always", "--dirty"],
+                # --match: ignore hardware revision tags (hw-vX.Y.Z)
+                ["git", "describe", "--tags", "--match", "v[0-9]*", "--always", "--dirty"],
                 cwd=env.subst("$PROJECT_DIR"),
                 stderr=subprocess.DEVNULL,
             )

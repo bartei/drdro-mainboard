@@ -1,7 +1,7 @@
-# STM32F411RET6 (LQFP-64) pin map — verified 2026-07-04
+# STM32F411RET6 (LQFP-64) pin map — verified 2026-12-21 (hw-v1.5.3)
 
 Full pin-function audit against ST datasheet Table 8 (DocID026289). U6 = MCU.
-Re-verified against `Netlist_PCB1_2026-07-09.net` (177 comp / 133 nets): all 53
+Re-verified against the hw-v1.5.3 netlist (203 comp / 176 nets): all 53
 used MCU pins on valid functions, 11 GPIOs free (PC13/14/15, PA2/3/4, PC8/9, PD2,
 PB4/5), no shorts.
 
@@ -23,41 +23,38 @@ VBAT(1)→3V3 ✓, VCAP_1(30)→2.2µF (C22) ✓.
 All 5 on distinct timers, valid CH1/CH2 pairs. FW: ENC5 must use TIM5 (AF2)
 not TIM2 (PA0/PA1 are also TIM2 CH1/CH2, but TIM2 = ENC2). Receiver outputs
 (AM26LV32EIDR, 3.3V) go direct to MCU — safe for PA0 (TC/3.3V-only).
-As built (2026-07-09) the A/B pairs come off **5 quad receivers, one per DB9**
-(U7=J1/ENC1 … U11=J5/ENC5). The still-pending **index-Z** work will add 5 Z
-inputs — land them on the free GPIOs listed below (Z is a plain input); a spare
-channel of each receiver is available to buffer a differential Z.
+The A/B pairs come off **5 quad receivers, one per DB9**: U7=ENC1=**J6**, U8=ENC2=J2,
+U9=ENC3=J3, U10=ENC4=J4, U11=ENC5=J5 (J1 is the RJ45). Index-Z is descoped.
 
 ## Comms
 - USART1: PA15 TX (50, AF7), PA10 RX (43, AF7), PA11 DE (44, GPIO) ✓
-- I2C1: PB8 SCL (61, AF4), PB9 SDA (62, AF4) ✓ — NO external pull-ups yet (expansion bus)
+- I2C1: PB8 SCL (61, AF4), PB9 SDA (62, AF4) ✓ — 4.7k pull-ups R74/R14 (expansion bus)
 - SPI2: PB12 NSS / PB13 SCK / PB14 MISO / PB15 MOSI (33-36, AF5) ✓ — **wired to
-  W5500** (SCSn/SCLK/MISO/MOSI); INTn→PC6 (37), RSTn→PC7 (38), both pulled up
+  W5500** (SCSn/SCLK/MISO/MOSI); INTn→PC6 (37), RSTn→PC7 (38); pull-ups R35 (SCSn), R34 (INTn), R29 (RSTn)
 - SWD: PA13 SWDIO (46), PA14 SWCLK (49) ✓
 
-## Motor (GPIO → ULN2003 U16 → CN6/CN7)
+## Motor (GPIO → ULN2003 U18 → CN6/CN7)
 | Sig | pin | note |
 |---|---|---|
 | M_ENA | PC10 (51) | ✓ shared enable |
 | M1_STEP/DIR | PC12/PC11 (53/52) | ✓ |
 | M2_STEP/DIR | PC0/PC1 (8/9) | ✓ (was PD2/PB4) |
 | M3_STEP/DIR | PC2/PC3 (10/11) | ✓ M3_DIR moved off PC13 → PC3 |
-All 7 channels MCU→ULN2003 (U16)→CN6/CN7 verified. STEP pins not on free timer
+All 7 channels MCU→ULN2003 (U18)→CN6/CN7 verified. STEP pins not on free timer
 channels (TIM1-5 used by encoders) → step gen is GPIO/DMA, not HW PWM. ULN2003
 slow (~1µs).
 
 ## Other I/O
 - ISO_IN1-6: PC4,PC5,PB0,PB1,PB2,PB10 (24-29) GPIO in ✓
 - Status LED: PA12 (45) → LED3 ✓
-- Reset: NRST(7); R10 1.5k pull-up→3V3, D3 SWD-steer, D4 button-steer ✓ (no 100nF cap - optional)
-- BOOT0(60): R12 1.5k pull-down→GND, BOOT1 button→3V3 ✓
+- Reset: NRST(7); R8 1.5k pull-up→3V3, D3 SWD-steer, D4 button-steer ✓ (no 100nF cap - optional)
+- BOOT0(60): R11 1.5k pull-down→GND, BOOT button→3V3 ✓
 - Crystal: PH0/PH1 (5/6) ✓
 
 ## Free GPIOs (spare) — 11 pins, verified from netlist
 PC13 (2), PC14 (3), PC15 (4), PA2 (16), PA3 (17), PA4 (20), PC8 (39), PC9 (40),
 PD2 (54), PB4 (56, NJTRST), PB5 (57). (PC0–3 now motors; PC6/PC7 now W5500
-INT/RST.) This pool covers the 5 index-Z inputs for the pending encoder
-restructure. Avoid PC13 where drive current is needed (backup-domain pin: ≤3mA,
+INT/RST.) Avoid PC13 where drive current is needed (backup-domain pin: ≤3mA,
 no current source) — fine as a plain input.
 
 ## JTAG note

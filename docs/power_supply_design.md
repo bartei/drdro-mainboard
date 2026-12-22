@@ -1,5 +1,9 @@
 # Power supply — 24V → 5V buck stage
 
+> **As built in hw-v1.5.3:** U2 = LMR33630ADDAR, U3 = 10 µH, feedback R4 33k + R6 51k
+> over R64 20k + R7 2k trimmer (4.82–5.20 V). Input: U1 PPTC, D1 SL10100, D2 SMBJ26CA.
+> The rest of this file is the design history; its part numbers are from older revisions.
+
 ## Decision
 
 Replace the LM2596-5.0 with a **TI LMR33630ADDAR** synchronous buck converter

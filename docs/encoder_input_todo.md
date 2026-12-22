@@ -1,4 +1,4 @@
-# Encoder input stage — todo (LIVE tracker)
+# Encoder input stage — todo (historical, front-end final)
 
 > Detail + rationale live in `encoder_input_design.md`. As-built (verified against
 > `Netlist_PCB1_2026-07-09.net`, 177 comp / 133 nets) = **5 quad receivers, one

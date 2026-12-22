@@ -9,9 +9,16 @@ step/dir servo axis, and talks to the host over RS-485 or Ethernet.
 
 ## The board
 
-4-layer, 178 × 76 mm, 24 V supply (LMR33630 → 5 V → AMS1117 3.3 V). Designed in
-EasyEDA Pro (`DRDRO Mainboard V1.5.eprj2`); mechanical model in
-`drdro-mainboard.step`, enclosure models under `enclosure/`.
+**Current hardware revision: `hw-v1.5.3`** (2026-12-21) — the same string is printed
+on the board's silkscreen and used as the git tag, so a physical board can always be
+traced to the exact design files it was made from.
+
+4-layer (signal / GND / 3V3 / signal), 1.6 mm, 178 × 76 mm, 24 V supply
+(LMR33630 → 5 V → AMS1117 3.3 V). Designed in EasyEDA Pro; the current project is the
+folder [`pcb/DRDRO Mainboard V1.5/`](pcb/DRDRO%20Mainboard%20V1.5/) (open the `.eprj3`
+file). The `DRDRO Mainboard V1.5.eprj2` in the repo root is an older snapshot — don't
+order from it. Mechanical model in `drdro-mainboard.step`, enclosure models under
+`enclosure/`. Ordering settings are in [`docs/STATUS.md`](docs/STATUS.md).
 
 | Subsystem | Hardware |
 |---|---|
@@ -24,8 +31,7 @@ EasyEDA Pro (`DRDRO Mainboard V1.5.eprj2`); mechanical model in
 | Expansion | I²C bus exported on every encoder DB9 |
 
 Design docs, pin map and board status live in `docs/` (`STATUS.md` is the
-authoritative hardware state; `mcu_pinmap.md` the pin assignment). `h723_variant/`
-holds the design study for a future STM32H723 sibling board.
+authoritative hardware state; `mcu_pinmap.md` the pin assignment).
 
 ## The firmware
 
@@ -81,6 +87,10 @@ notes and attaches the firmware assets:
 | `SHA256SUMS.txt` | asset checksums |
 
 Pushes to a `dev` branch publish `vX.Y.Z-beta.N` prereleases.
+
+Hardware revisions are tagged by hand as `hw-vX.Y.Z`, independently of the
+`vX.Y.Z` firmware releases: `hw-v1.5.3` and `v1.5.3` are unrelated. For a new board
+revision, update the silkscreen text and date first, then commit and tag.
 
 ## License
 

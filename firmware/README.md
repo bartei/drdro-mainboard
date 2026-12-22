@@ -72,7 +72,8 @@ firmware/tools/dro_update.py /dev/ttyUSB0 firmware/app/.pio/build/drdro_mainboar
 
 The W5500 on this board only *receives* at **10BASE-T** (verified per-mode on
 hardware; see `app/README.bringup.md` for the measurement). `Net.c` forces
-10M-half first and a 10 Mbps-capable switch is required.
+10M-half first and a 10 Mbps-capable switch is required. Measured 2026-07-31 on a
+revision older than `hw-v1.5.3`; not yet re-tested on that one.
 
 ## Baseline / history
 

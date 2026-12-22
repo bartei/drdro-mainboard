@@ -1,7 +1,7 @@
 /**
  * BoardPins.h — drDRO mainboard V1.5 pin map (STM32F411RET6, LQFP-64).
  *
- * Authoritative source: the board netlist (Netlist_Schematic1_2026-07-10.net,
+ * Authoritative source: the board netlist (hardware revision hw-v1.5.3,
  * U6 = STM32F411RET6 / LCSC C94355), cross-checked against ../docs/mcu_pinmap.md.
  *
  * DO NOT copy pin assignments from ../../drdro-firmware-f4 — that project targets
@@ -39,13 +39,13 @@
 #define W5500_SPI_AF             GPIO_AF5_SPI2
 
 #define W5500_CS_GPIO_Port       GPIOB
-#define W5500_CS_Pin             GPIO_PIN_12   /* pin 33, SPI_NSS  -> U19-32 (R72 10k pull-up) */
+#define W5500_CS_Pin             GPIO_PIN_12   /* pin 33, SPI_NSS  -> U19-32 (R35 10k pull-up) */
 
 #define W5500_RST_GPIO_Port      GPIOC
-#define W5500_RST_Pin            GPIO_PIN_7    /* pin 38, SPI_RST  -> U19-37 (R70 pull-up), active low */
+#define W5500_RST_Pin            GPIO_PIN_7    /* pin 38, SPI_RST  -> U19-37 (R29 pull-up), active low */
 
 #define W5500_INT_GPIO_Port      GPIOC
-#define W5500_INT_Pin            GPIO_PIN_6    /* pin 37, SPI_INT  -> U19-36 (R71 pull-up), active low */
+#define W5500_INT_Pin            GPIO_PIN_6    /* pin 37, SPI_INT  -> U19-36 (R34 pull-up), active low */
 
 /* ------------------------------------------------------------------------- */
 /* RS-485 host link (U5 = SP3485EN) — USART1, AF7                             */
@@ -70,7 +70,7 @@
 /* ENC2. The AM26LV32E receivers land A+ on the B input pin (consistent across */
 /* all five channels), so raw counts run backwards — compensated once in       */
 /* Scales.c by inverting the TI1 capture polarity (see initScaleTimer).        */
-/*   ENC1 A/B = PA8/PA9  (41/42)  TIM1 CH1/CH2 (AF1)   U7  = J1                */
+/*   ENC1 A/B = PA8/PA9  (41/42)  TIM1 CH1/CH2 (AF1)   U7  = J6                */
 /*   ENC2 A/B = PA5/PB3  (21/55)  TIM2 CH1/CH2 (AF1)   U8  = J2                */
 /*   ENC3 A/B = PA6/PA7  (22/23)  TIM3 CH1/CH2 (AF2)   U9  = J3                */
 /*   ENC4 A/B = PB6/PB7  (58/59)  TIM4 CH1/CH2 (AF2)   U10 = J4                */

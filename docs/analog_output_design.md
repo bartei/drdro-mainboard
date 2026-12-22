@@ -82,13 +82,13 @@ Far finer than any VFD speed-reference needs.
 
 ## Board impact (as-built, `Netlist_Schematic1_2026-07-10.net`)
 +1 IC (U20 GP8403), passives: C42/C43 1 µF out, D5/D6 SMAJ12A TVS, R75/R76 47 Ω
-series, C45 1 µF V5V (+ VCC decoupling), +1 terminal block (CN9). **0 new MCU GPIO**
+series, C46 4.7 µF V5V (+ VCC decoupling), +1 terminal block (CN9). **0 new MCU GPIO**
 (shares I²C1 PB8/PB9; pull-ups R14/R74 reused). Component count 177 → **189**.
 
 ## AS-BUILT — verified 2026-07-10 (netlist review)
 U20 = GP8403-TC50-EW (C3152007). VCC→VIN (24 V, D2/U2 source); GND + **EP→GND** ✓;
 SCLK/SDA→SCL/SDA (I²C1 + DB9 pin5/9 + R74/R14); **A0/A1/A2→GND = addr 0x58**;
-V5V→C45(1 µF); VOUT0→AO0, VOUT1→AO1, each C(1 µF)+SMAJ12A(→GND)+47 Ω→CN9
+V5V→C46(4.7 µF); VOUT0→AO0, VOUT1→AO1, each C(1 µF)+SMAJ12A(→GND)+47 Ω→CN9
 (AO0/AO1/GND/GND). No dangling nets; 3V3/5V/VIN all sourced. **Clean.**
 Open (optional): local 0.1 µF + RC/ferrite on VCC to keep 24 V-bus switching noise
 off the reference; reserve I²C **0x58** against future DB9-bus devices.

@@ -9,7 +9,7 @@ cheap Chinese DROs. Approved 2026-07-04.
 **As built** (netlist `Netlist_PCB1_2026-07-09.net`, verified): the mux is gone,
 the biased-receiver technique is in, and the **per-DB9 split is DONE — 5 quad
 receivers, one AM26LV32EIDR at each connector, A/B only**:
-- U7 = J1/ENC1, U8 = J2/ENC2, U9 = J3/ENC3, U10 = J4/ENC4, U11 = J5/ENC5
+- U7 = J6/ENC1 (J1 in older notes), U8 = J2/ENC2, U9 = J3/ENC3, U10 = J4/ENC4, U11 = J5/ENC5
 - Per line: 2.2k pull-up on A+/B+, 2.2k/2.2k divider on A−/B− (~2.5V ref), no term
 - Receivers enabled (pin4/G = 3V3); each chip's 2 spare channels have inputs tied
   to a defined level, outputs left open
