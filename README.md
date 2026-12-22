@@ -16,9 +16,8 @@ traced to the exact design files it was made from.
 4-layer (signal / GND / 3V3 / signal), 1.6 mm, 178 × 76 mm, 24 V supply
 (LMR33630 → 5 V → AMS1117 3.3 V). Designed in EasyEDA Pro; the current project is the
 folder [`pcb/DRDRO Mainboard V1.5/`](pcb/DRDRO%20Mainboard%20V1.5/) (open the `.eprj3`
-file). The `DRDRO Mainboard V1.5.eprj2` in the repo root is an older snapshot — don't
-order from it. Mechanical model in `drdro-mainboard.step`, enclosure models under
-`enclosure/`. Ordering settings are in [`docs/STATUS.md`](docs/STATUS.md).
+file). Mechanical model in `drdro-mainboard.step`, enclosure models under `enclosure/`.
+Ordering settings are in [`docs/STATUS.md`](docs/STATUS.md).
 
 | Subsystem | Hardware |
 |---|---|
