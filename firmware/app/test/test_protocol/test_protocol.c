@@ -30,6 +30,7 @@ void Rs485Send(const uint8_t *data, uint16_t len) { MockUartCapture(data, len); 
 void Rs485TxInit(void) { }
 void Rs485RxStart(void) { }
 uint16_t Rs485RxDrain(uint8_t *out, uint16_t max) { (void)out; (void)max; return 0; }
+uint32_t Rs485RxCheck(void) { return 0; }
 
 /* ---- Scales stub (encoder filter reprogram; captured for assertions) ----- */
 static TIM_HandleTypeDef *filtHandle; static uint16_t filtValue; static int filtCalls;
@@ -532,6 +533,15 @@ static void test_diag_uptime_zero(void) {
   run("get diag.uptime");
   TEST_ASSERT_NOT_NULL(strstr(cap, "diag.uptime=0d00:00:00"));
 }
+static void test_diag_rxrst_is_read_only(void) {
+  shared.diag.rxRestarts = 3;
+  run("get diag.rxrst");
+  TEST_ASSERT_NOT_NULL(strstr(cap, "diag.rxrst=3"));
+  capReset();
+  run("set diag.rxrst 0");
+  TEST_ASSERT_EQUAL_UINT32(3, shared.diag.rxRestarts);
+}
+
 static void test_diag_cycmax_resettable(void) {
   shared.diag.cyclesMax = 777;
   run("get diag.cycmax");
@@ -702,6 +712,7 @@ int main(void) {
   RUN_TEST(test_fw_abort);
   RUN_TEST(test_com_baud_bounds);
   RUN_TEST(test_scales_count_reports_board_capability);
+  RUN_TEST(test_diag_rxrst_is_read_only);
   RUN_TEST(test_diag_uptime_readonly);
   RUN_TEST(test_diag_uptime_zero);
   RUN_TEST(test_diag_cycmax_resettable);

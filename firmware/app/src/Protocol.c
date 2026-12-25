@@ -207,6 +207,7 @@ static const var_entry_t kVars[] = {
   { "diag.interval", OFF(fastData.executionInterval), VT_U32, 1, 0, V_RO },
   { "diag.cycmax",   OFF(diag.cyclesMax),             VT_U32, 1, 0, 0    },  /* write 0 to re-arm */
   { "diag.uptime",   OFF(diag.uptimeS),               VT_UPT, 1, 0, V_RO },
+  { "diag.rxrst",    OFF(diag.rxRestarts),            VT_U32, 1, 0, V_RO },
   { NULL, 0, 0, 0, 0, 0, 0 },
 };
 
@@ -613,6 +614,7 @@ static void protocolTask(void *arg) {
   Rs485RxStart();
   for (;;) {
     osDelay(1);
+    sShared->diag.rxRestarts = Rs485RxCheck();
     uint16_t n;
     while ((n = Rs485RxDrain(chunk, (uint16_t)sizeof(chunk))) != 0U) {
       for (uint16_t i = 0; i < n; i++) {

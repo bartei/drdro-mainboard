@@ -118,6 +118,7 @@ typedef struct {
   uint32_t uptimeS;     /* seconds since boot (updateSpeedTask, RO) */
   uint32_t cyclesMax;   /* max-hold ISR duration since boot/reset — the worst
                            case against the budget. Write 0 to re-arm. */
+  uint32_t rxRestarts;  /* RS-485 receiver found stopped and restarted (RO) */
 } diagData_t;
 
 typedef struct {
