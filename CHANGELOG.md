@@ -1,6 +1,14 @@
 # CHANGELOG
 
 
+## v1.3.2-beta.1 (2026-12-25)
+
+### Bug Fixes
+
+- **rs485**: Keep the receiver alive through line errors
+  ([`65db2e5`](https://github.com/bartei/drdro-mainboard/commit/65db2e5fd9adaa31016be23c87ba28c34897e11b))
+
+
 ## v1.3.1 (2026-12-25)
 
 

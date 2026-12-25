@@ -206,12 +206,63 @@ void Rs485TxInit(void)
   if (sTxMutex == NULL) sTxMutex = osMutexNew(NULL);
 }
 
-/* Start (or restart) circular-DMA reception into the ring. */
+/* Restarts of a dead receiver since boot (diag.rxrst). */
+static volatile uint32_t sRxRestarts = 0;
+
+/* Start circular-DMA reception into the ring, from any state.
+ *
+ * Line errors must never stop reception. The HAL's answer to a framing/noise
+ * error during DMA reception is to clear DMAR and HAL_DMA_Abort_IT the stream,
+ * finishing in UART_DMAAbortOnError -> HAL_UART_ErrorCallback. That completion
+ * runs from the DMA stream IRQ, which this design never enables (the task polls
+ * NDTR), so it never comes: the stream stays disabled with hdmarx->State stuck
+ * at HAL_DMA_STATE_ABORT, which HAL_DMA_Start_IT then refuses to restart. A
+ * single collision on the shared bus (host and a firmware log line talking at
+ * once) left the board deaf until power-cycled. So:
+ *   - errors are not interrupt sources here (EIE/PEIE off): a corrupted byte
+ *     just lands in the ring and fails the frame CRC like any other noise;
+ *   - the handles are forced back to READY before every start, so a restart
+ *     can never be refused by stale HAL state. */
+static void RxStartFromAnyState(void)
+{
+  DMA_Stream_TypeDef *st = huart1.hdmarx->Instance;
+
+  CLEAR_BIT(huart1.Instance->CR3, USART_CR3_DMAR | USART_CR3_EIE);
+  CLEAR_BIT(huart1.Instance->CR1, USART_CR1_PEIE | USART_CR1_RXNEIE);
+  st->CR &= ~DMA_SxCR_EN;
+  while ((st->CR & DMA_SxCR_EN) != 0U) { }
+
+  (void)huart1.Instance->SR;             /* SR then DR read clears ORE/NE/FE */
+  (void)huart1.Instance->DR;
+
+  huart1.hdmarx->State     = HAL_DMA_STATE_READY;
+  huart1.hdmarx->ErrorCode = HAL_DMA_ERROR_NONE;
+  __HAL_UNLOCK(huart1.hdmarx);
+  huart1.RxState   = HAL_UART_STATE_READY;
+  huart1.ErrorCode = HAL_UART_ERROR_NONE;
+  __HAL_UNLOCK(&huart1);
+
+  sRxTail = 0;
+  HAL_UART_Receive_DMA(&huart1, sRxRing, RS485_RX_RING);
+  CLEAR_BIT(huart1.Instance->CR3, USART_CR3_EIE);     /* see above */
+  CLEAR_BIT(huart1.Instance->CR1, USART_CR1_PEIE);
+}
+
 void Rs485RxStart(void)
 {
-  sRxTail = 0;
-  HAL_UART_DMAStop(&huart1);
-  HAL_UART_Receive_DMA(&huart1, sRxRing, RS485_RX_RING);
+  RxStartFromAnyState();
+}
+
+/* Watchdog, called every protocol-task tick: if anything ever stops the
+ * receiver anyway, start it again. Returns restarts since boot. */
+uint32_t Rs485RxCheck(void)
+{
+  if ((huart1.hdmarx->Instance->CR & DMA_SxCR_EN) == 0U ||
+      (huart1.Instance->CR3 & USART_CR3_DMAR) == 0U) {
+    RxStartFromAnyState();
+    sRxRestarts++;
+  }
+  return sRxRestarts;
 }
 
 /* Drain bytes the DMA has written since the last call. Returns the number of
@@ -227,19 +278,14 @@ uint16_t Rs485RxDrain(uint8_t *out, uint16_t max)
   return n;
 }
 
-/* RX line errors (overrun/noise/framing): with circular DMA an overrun cannot
- * normally happen (DMA drains RDR autonomously), but electrical noise can still
- * raise NE/FE and the HAL then ABORTS the DMA reception. Clear and restart so
- * the console can never die. */
+/* Not reached for line errors any more (EIE/PEIE are off, see
+ * RxStartFromAnyState). Kept as a backstop: if the HAL ever reports an RX
+ * error, restart reception rather than leave it aborted. */
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {
   if (huart->Instance != RS485_UART) return;
-  __HAL_UART_CLEAR_OREFLAG(huart);
-  __HAL_UART_CLEAR_NEFLAG(huart);
-  __HAL_UART_CLEAR_FEFLAG(huart);
-  huart->ErrorCode = HAL_UART_ERROR_NONE;
-  sRxTail = 0;
-  HAL_UART_Receive_DMA(huart, sRxRing, RS485_RX_RING);
+  RxStartFromAnyState();
+  sRxRestarts++;
 }
 
 /**
