@@ -1,6 +1,9 @@
 # CHANGELOG
 
 
+## v1.3.1 (2026-12-25)
+
+
 ## v1.3.1-beta.2 (2026-08-30)
 
 ### Bug Fixes
@@ -16,9 +19,6 @@
 
 ## v1.3.1-beta.1 (2026-08-30)
 
-
-## v1.3.0 (2026-08-21)
-
 ### Bug Fixes
 
 - **net**: Bound the PHY/DHCP hunt and ignore the phantom link on an open port
@@ -29,6 +29,20 @@
 
 - **rs485**: Serialize bus writers and bound the TC wait
   ([`b01f66f`](https://github.com/bartei/drdro-mainboard/commit/b01f66fbbf9605e8a9189442cd27d871bec3cec2))
+
+### Chores
+
+- **hardware**: Add V1.5 2-layer PCB project and refresh enclosure models
+  ([`280721c`](https://github.com/bartei/drdro-mainboard/commit/280721c80b5e7b58008882eb086e497c996172a0))
+
+- **hardware**: Release board revision hw-v1.5.3
+  ([`d9a9a55`](https://github.com/bartei/drdro-mainboard/commit/d9a9a55f4d9d47a3db996bc9847c45e9026d89df))
+
+- **hardware**: Remove legacy EasyEDA eprj2 project file
+  ([`2312ea2`](https://github.com/bartei/drdro-mainboard/commit/2312ea27dd8aa775532fb6ab960b80b46e263b6a))
+
+
+## v1.3.0 (2026-08-21)
 
 
 ## v1.3.0-beta.3 (2026-08-20)
