@@ -37,6 +37,45 @@ void SystemClock_Config(void);
  * safe, but the jump preserves identical host-observed behavior and the no-init
  * BOOT_FLAG.) Tears down the running app (mask IRQs, stop SysTick, clear NVIC,
  * switch to MSP) then branches to the bootloader's reset vector. */
+/* Run the motion ISR through the SRAM alias in the Code region.
+ *
+ * The ISR lives in SRAM (RAM_FUNC) so motion survives flash erase/program. But
+ * the Cortex-M4 fetches 0x2000_0000-region code over its System bus, the same
+ * port as the ISR's own loads and stores, so the two serialize: measured ~2.7
+ * cycles per instruction. With SRAM mapped at 0x0000_0000 (MEM_MODE = 11) the
+ * same bytes are reachable through the Code region, where fetches use the
+ * I-bus and data keeps the System bus. Only the TIM9 vector is pointed at the
+ * alias; the vector table is in RAM (VTOR), so nothing else reads address 0.
+ *
+ * Valid because the ISR path (TIM1_BRK_TIM9_IRQHandler -> SynchroRefreshTimerIsr)
+ * is position-independent: only PC-relative branches inside .RamFunc, no calls
+ * out of it (support/check_ramfunc.py enforces this at build time). An MPU
+ * region makes the alias read-only, so a stray NULL-pointer write still faults
+ * instead of silently landing in RAM. */
+static void MotionIsrFastFetch(void)
+{
+  extern void TIM1_BRK_TIM9_IRQHandler(void);
+
+  /* Region 0: 0x0000_0000, 128 KiB (the SRAM alias), read-only, executable. */
+  MPU->RNR  = 0U;
+  MPU->RBAR = 0x00000000U;
+  MPU->RASR = (6U << MPU_RASR_AP_Pos)           /* RO, privileged + unprivileged */
+            | (1U << MPU_RASR_C_Pos)            /* normal memory, like SRAM */
+            | (1U << MPU_RASR_S_Pos)
+            | ((17U - 1U) << MPU_RASR_SIZE_Pos) /* 2^17 = 128 KiB */
+            | MPU_RASR_ENABLE_Msk;
+  MPU->CTRL = MPU_CTRL_PRIVDEFENA_Msk | MPU_CTRL_ENABLE_Msk;   /* rest: default map */
+  SCB->SHCSR |= SCB_SHCSR_MEMFAULTENA_Msk;
+
+  __HAL_RCC_SYSCFG_CLK_ENABLE();
+  SYSCFG->MEMRMP = SYSCFG_MEMRMP_MEM_MODE_0 | SYSCFG_MEMRMP_MEM_MODE_1;
+  __DSB();
+  __ISB();
+
+  g_ramVectors[16 + TIM1_BRK_TIM9_IRQn] = (uint32_t)&TIM1_BRK_TIM9_IRQHandler - SRAM_BASE;
+  __DSB();
+}
+
 void EnterBootloader(void) {
   __disable_irq();
   SysTick->CTRL = 0U; SysTick->LOAD = 0U; SysTick->VAL = 0U;
@@ -52,6 +91,8 @@ void EnterBootloader(void) {
   DMA2_Stream2->CR &= ~DMA_SxCR_EN;
   while (DMA2_Stream2->CR & DMA_SxCR_EN) { }
   for (int i = 0; i < 8; i++) { NVIC->ICER[i] = 0xFFFFFFFFU; NVIC->ICPR[i] = 0xFFFFFFFFU; }
+  SYSCFG->MEMRMP = 0U;                /* undo MotionIsrFastFetch: flash at 0 again */
+  __DSB(); __ISB();
   uint32_t sp = *(volatile uint32_t *)BL_BASE_ADDR;
   uint32_t pc = *(volatile uint32_t *)(BL_BASE_ADDR + 4U);
   __set_CONTROL(0);                 /* leave the FreeRTOS task PSP — run on MSP */
@@ -103,6 +144,7 @@ int main(void)
   SCB->VTOR = (uint32_t)g_ramVectors;
   __DSB();
   __ISB();
+  MotionIsrFastFetch();
 
   /* A bootloader JUMP (the `update`/`boot` chain) does not reset peripherals:
    * the PREVIOUS app's TIM9 arrives still running with its update interrupt

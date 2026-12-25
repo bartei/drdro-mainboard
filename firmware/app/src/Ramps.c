@@ -18,6 +18,10 @@
 uint16_t servoCycles = 0;
 uint16_t servoCyclesCounter = 0;
 
+/* Encoder counter registers, resolved once in RampsStart so the motion ISR does
+ * one load per scale instead of the dependent handle -> Instance -> CNT chain. */
+static volatile uint32_t *sScaleCnt[SCALES_COUNT];
+
 const osThreadAttr_t ledTaskAttributes = {
 .name = "UpdateLedTask",
 .stack_size = 128 * 4,
@@ -96,6 +100,7 @@ void RampsStart(rampsHandler_t *rampsData) {
   // Initialize and start encoder timers, reset the sync flags
   for (int j = 0; j < SCALES_COUNT; ++j) {
     initScaleTimer(rampsData->shared.scales[j].timerHandle, rampsData->shared.scales[j].filterValue);
+    sScaleCnt[j] = &rampsData->shared.scales[j].timerHandle->Instance->CNT;
     HAL_TIM_Encoder_Start(rampsData->shared.scales[j].timerHandle, TIM_CHANNEL_ALL);
   }
 
@@ -119,9 +124,23 @@ deltaPositionAndError(int32_t currentValue, int32_t ratioNum, int32_t ratioDen, 
   data->error = (int32_t) (startValue % ratioDen);
 }
 
+/* DWT ticks (100 MHz) to seconds, as a multiply: a VDIV costs 14 cycles. */
+#define TICK_S 1e-8f
+
+/* Whole steps covered at currentSpeed over the last interval, carrying the
+ * sub-step remainder (in steps x ticks) in rampsDeltaPos.error. */
+static inline int32_t advanceSteps(rampsHandler_t *data) {
+  rampsSharedData_t *shared = &(data->shared);
+  int32_t v = (int32_t)((float)shared->servo.currentSpeed * (float)shared->executionInterval
+                        + (float)data->rampsDeltaPos.error);
+  int32_t steps = v / 100000000;
+  data->rampsDeltaPos.error = v - steps * 100000000;
+  return steps;
+}
+
 static inline void updateIndexingPosition(rampsHandler_t *data) {
   rampsSharedData_t *shared = &(data->shared);
-  float interval = (float) shared->executionInterval / 100000000.0f;
+  float interval = (float) shared->executionInterval * TICK_S;
   float stopDistance = (shared->servo.currentSpeed * shared->servo.currentSpeed / shared->servo.acceleration) / 2;
 
   /* Indexing/offset moves ramp to their own feedrate cap, NOT the mechanical maxSpeed.
@@ -172,8 +191,7 @@ static inline void updateIndexingPosition(rampsHandler_t *data) {
     // Security measure, end of travel
     shared->servo.currentSpeed = 0;
   } else {
-    int32_t positionIncrement = ((int32_t)((float)shared->servo.currentSpeed * (float)shared->executionInterval + (float)data->rampsDeltaPos.error) / 100000000);
-    data->rampsDeltaPos.error = ((int32_t)((float)shared->servo.currentSpeed * (float)shared->executionInterval + (float)data->rampsDeltaPos.error) % 100000000);
+    int32_t positionIncrement = advanceSteps(data);
     shared->servo.desiredSteps += positionIncrement;
     shared->servo.stepsToGo -= positionIncrement;
     shared->fastData.stepsToGo = shared->servo.stepsToGo;
@@ -182,7 +200,7 @@ static inline void updateIndexingPosition(rampsHandler_t *data) {
 
 static inline void updateJogPosition(rampsHandler_t *data) {
   rampsSharedData_t *shared = &(data->shared);
-  float interval = (float) shared->executionInterval / 100000000.0f;
+  float interval = (float) shared->executionInterval * TICK_S;
 
   // Start Pos
   if (shared->servo.jogSpeed > 0) {
@@ -220,45 +238,55 @@ static inline void updateJogPosition(rampsHandler_t *data) {
     }
   }
 
-  int32_t positionIncrement = ((int32_t)((float)shared->servo.currentSpeed * (float)shared->executionInterval + (float)data->rampsDeltaPos.error) / 100000000);
-  data->rampsDeltaPos.error = ((int32_t)((float)shared->servo.currentSpeed * (float)shared->executionInterval + (float)data->rampsDeltaPos.error) % 100000000);
+  int32_t positionIncrement = advanceSteps(data);
   shared->servo.desiredSteps += positionIncrement;
 }
 
+/* Motion ISR, 100 kHz, RAM-resident. Every cycle here is budget taken from the
+ * refresh rate, so the hot path is shaped for it: one CYCCNT read, one load per
+ * encoder, no divide for a scale that has not moved (the common case), sync
+ * steps accumulated in a register and stored once, no modulo on the cadence. */
 RAM_FUNC void SynchroRefreshTimerIsr(rampsHandler_t *data) {
-  uint32_t start = DWT->CYCCNT;
+  const uint32_t start = DWT->CYCCNT;
   // Reset the step pin as soon as possible
   gpioReset(STEP_GPIO_PORT, STEP_PIN);
-  rampsSharedData_t *shared = &(data->shared);
-  shared->executionIntervalPrevious = shared->executionIntervalCurrent;
-  shared->executionIntervalCurrent = DWT->CYCCNT;
-  shared->executionInterval = shared->executionIntervalCurrent - shared->executionIntervalPrevious;
-  shared->fastData.executionInterval = shared->executionInterval;
+  rampsSharedData_t *const shared = &(data->shared);
 
+  const uint32_t interval = start - shared->executionIntervalCurrent;
+  shared->executionIntervalCurrent = start;
+  shared->executionInterval = interval;
+  shared->fastData.executionInterval = interval;
+
+  int32_t syncSteps = 0;
   for (int i = 0; i < SCALES_COUNT; i++) {
-    data->scalesDeltaPos[i].oldPosition = data->scalesDeltaPos[i].position;
-    data->scalesDeltaPos[i].position = __HAL_TIM_GET_COUNTER(data->shared.scales[i].timerHandle);
-    data->scalesDeltaPos[i].delta = (int16_t) (data->scalesDeltaPos[i].position - data->scalesDeltaPos[i].oldPosition);
+    input_t *const sc = &shared->scales[i];
+    deltaPosError_t *const raw = &data->scalesDeltaPos[i];
+    deltaPosError_t *const sync = &data->scalesSyncDeltaPos[i];
+
+    const uint32_t cnt = *sScaleCnt[i];
+    int32_t delta = (int16_t)(cnt - raw->position);
+    raw->position = cnt;
     /* user-level direction flip (the board-level inversion is fixed in Scales.c) */
-    if (shared->scales[i].dirInvert) data->scalesDeltaPos[i].delta = -data->scalesDeltaPos[i].delta;
-    shared->scales[i].position += data->scalesDeltaPos[i].delta;
+    if (sc->dirInvert) delta = -delta;
+    const int32_t pos = sc->position + delta;
+    sc->position = pos;
+    shared->fastData.scaleCurrent[i] = pos;
 
-    // calculate delta for sync ratio configured for the current scale
-    deltaPositionAndError(
-      shared->scales[i].position,
-      shared->scales[i].syncRatioNum,
-      shared->scales[i].syncRatioDen,
-      &data->scalesSyncDeltaPos[i]
-    );
-
-    // request motion only if sync is enabled
-    if (shared->scales[i].syncEnable != 0) {
-      shared->servo.desiredSteps += data->scalesSyncDeltaPos[i].scaledDelta;
+    /* Sync follower: scaled delta for this scale's ratio, remainder carried in
+     * sync->error. Measured against the sync's own last position (not `delta`)
+     * so a host write to scales.pos behaves exactly as before. Unmoved => the
+     * quotient is 0 and the remainder unchanged, so the divide is skipped. */
+    const int32_t moved = (int16_t)((uint32_t)pos - sync->oldPosition);
+    sync->oldPosition = (uint32_t)pos;
+    if (moved != 0) {
+      const int32_t den = sc->syncRatioDen;
+      const int32_t v = moved * sc->syncRatioNum + sync->error;
+      const int32_t q = v / den;
+      sync->error = v - q * den;
+      if (sc->syncEnable != 0) syncSteps += q;
     }
-
-    // Update fastData current position
-    shared->fastData.scaleCurrent[i] = shared->scales[i].position;
   }
+  shared->servo.desiredSteps += syncSteps;
 
   if (shared->fastData.servoMode == 1) updateIndexingPosition(data);
   if (shared->fastData.servoMode == 2) updateJogPosition(data);
@@ -285,7 +313,7 @@ RAM_FUNC void SynchroRefreshTimerIsr(rampsHandler_t *data) {
     data->servoPreviousDirection = direction;
   }
 
-  servoCyclesCounter = (servoCyclesCounter + 1) % servoCycles;
+  if (++servoCyclesCounter >= servoCycles) servoCyclesCounter = 0;
 
   shared->executionCycles = DWT->CYCCNT - start;
   if (shared->executionCycles > shared->diag.cyclesMax)   /* worst-case hold (diag.cycmax) */
