@@ -1,6 +1,14 @@
 # CHANGELOG
 
 
+## v1.3.3-beta.1 (2026-12-25)
+
+### Performance Improvements
+
+- **motion**: Build with -O2 and trim the motion ISR
+  ([`126bfc6`](https://github.com/bartei/drdro-mainboard/commit/126bfc672d8ac0e79137b4249b1a6626ce8cc1af))
+
+
 ## v1.3.2 (2026-12-25)
 
 
